@@ -96,7 +96,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Картинка обложки целиком без обрезки букв по краям */
     .cover-fit {
       position: absolute;
       inset: 0;
@@ -121,7 +120,7 @@
     .grad-bottom {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(4,10,24,0) 55%, rgba(4,10,24,0.88) 84%, rgba(4,10,24,0.98) 100%);
+      background: linear-gradient(180deg, rgba(4,10,24,0) 62%, rgba(4,10,24,0.85) 86%, rgba(4,10,24,0.98) 100%);
       z-index: 3;
       pointer-events: none;
     }
@@ -248,9 +247,9 @@
       margin-bottom: 10px;
     }
     .perk {
-      background: rgba(5, 14, 34, 0.9);
+      background: rgba(5, 14, 34, 0.85);
       border: 1px solid rgba(243, 208, 107, 0.5);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(8px);
       border-radius: 11px;
       padding: 9px 12px;
       cursor: pointer;
@@ -271,39 +270,50 @@
       line-height: 1.4;
       color: #e2e8f0;
     }
-    .perk.open { border-color: #38bdf8; background: rgba(8, 25, 58, 0.96); }
+    .perk.open { border-color: #38bdf8; background: rgba(8, 25, 58, 0.94); }
     .perk.open .perk-desc { display: block; }
 
-    /* Карточка статьи */
+    /* Карточка статьи (компактная внизу, чтобы не закрывать фото) */
     .article-card {
-      background: rgba(8, 14, 28, 0.88);
+      background: rgba(8, 14, 28, 0.78);
       border: 1px solid rgba(243, 208, 107, 0.45);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(8px);
       border-radius: 16px;
-      padding: 14px;
-      max-height: 46dvh;
+      padding: 12px 14px;
+      max-height: 27dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       margin-bottom: 10px;
+    }
+    .scroll-hint {
+      font-size: 10px;
+      color: #f3d06b;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: flex;
+      justify-content: space-between;
     }
     .article-card h2 {
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 19px;
+      font-size: 17px;
       line-height: 1.2;
       color: #f3d06b;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .article-card p {
-      font-size: 12px;
-      line-height: 1.5;
-      color: #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.48;
+      color: #f1f5f9;
       margin-bottom: 8px;
     }
     .dropcap::first-letter {
       float: left;
       font-family: 'Playfair Display', Georgia, serif;
-      font-size: 36px;
+      font-size: 32px;
       line-height: 0.85;
-      padding-right: 7px;
+      padding-right: 6px;
       color: #f3d06b;
       font-weight: 900;
     }
@@ -312,7 +322,7 @@
       padding-left: 10px;
       font-style: italic;
       color: #fde68a;
-      font-size: 12px;
+      font-size: 11.5px;
       margin: 8px 0;
     }
 
@@ -439,7 +449,7 @@
       <div class="grad-bottom"></div>
       <div class="z-front">
         <div class="perk-list">
-          <div class="perk open" onclick="this.classList.toggle('open')">
+          <div class="perk" onclick="this.classList.toggle('open')">
             <div class="perk-title"><span>💎 Безупречный вкус</span><span>+</span></div>
             <div class="perk-desc">Умение превращать каждый день в красивый кадр, а любую идею — в проект высшего класса.</div>
           </div>
@@ -456,13 +466,14 @@
       </div>
     </div>
 
-    <!-- 5. FORBES WOMAN + СТАТЬЯ -->
+    <!-- 5. FORBES WOMAN + КОМПАКТНАЯ СТАТЬЯ ВНИЗУ -->
     <div class="slide" id="slide-4">
       <img src="woman.png" class="full-bg blurred" alt="">
       <img src="woman.png" class="cover-fit" alt="Forbes Woman">
       <div class="grad-bottom"></div>
       <div class="z-front">
         <div class="article-card">
+          <div class="scroll-hint"><span>Статья номера</span><span>Листай вниз ↓</span></div>
           <h2>Камила: искусство ловить ветер и создавать свою высоту</h2>
           <p class="dropcap">В мире, где все куда-то бегут, главный секрет её успеха — умение чувствовать момент и жить на полную мощность. Её не пугают амбициозные задачи, потому что за любой идеей стоит главное топливо: искренний азарт и энергия, которая зажигает всех вокруг.</p>
           <div class="quote">«Настоящий масштаб начинается там, где ты расправляешь крылья, доверяешь себе и точно знаешь, куда летишь».</div>

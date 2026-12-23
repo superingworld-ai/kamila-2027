@@ -4,9 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>FORBES — Спецвыпуск: Камила (2026 → 2027)</title>
+
+  <!-- Красивая карточка превью при отправке ссылки в Telegram / WhatsApp -->
+  <meta property="og:title" content="FORBES — Спецвыпуск: Камила (2026 → 2027)">
+  <meta property="og:description" content="Персональный цифровой выпуск к Дню Рождения ✨">
+  <meta property="og:image" content="https://vercel.app">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- Предзагрузка изображений и шрифтов для мгновенного перелистывания -->
+  <link rel="preload" as="image" href="cover.png">
+  <link rel="preload" as="image" href="life.png">
+  <link rel="preload" as="image" href="woman.png">
+  <link rel="preload" as="image" href="final.png">
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
+
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     html, body {
@@ -430,7 +444,7 @@
         <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:23px; color:#f3d06b;">Вне рамок и шаблонов</h2>
       </div>
       <div class="video-box">
-        <video src="video.mp4" autoplay loop muted playsinline></video>
+        <video src="video.mp4" poster="life.png" preload="auto" autoplay loop muted playsinline></video>
       </div>
       <div>
         <div class="metrics-row">

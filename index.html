@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>FORBES — Спецвыпуск: Камила (2026 → 2027)</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: #020611;
+      color: #fff;
+      font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    .app {
+      position: relative;
+      width: 100%;
+      max-width: 430px;
+      height: 100vh;
+      max-height: 860px;
+      background: #050d1f;
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(243, 208, 107, 0.22);
+    }
+
+    #confetti-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    /* Прогресс-бар (6 страниц) */
+    .progress-bar {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      right: 14px;
+      display: flex;
+      gap: 5px;
+      z-index: 30;
+    }
+    .step {
+      flex: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 3px;
+      transition: all 0.3s;
+    }
+    .step.active {
+      background: #f3d06b;
+      box-shadow: 0 0 10px rgba(243, 208, 107, 0.85);
+    }
+
+    .nav-back {
+      position: absolute;
+      top: 24px;
+      left: 14px;
+      z-index: 30;
+      background: rgba(5, 13, 31, 0.75);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(243, 208, 107, 0.45);
+      color: #f3d06b;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Слайды */
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px 18px 24px;
+      animation: fadeSlide 0.4s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .full-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+    .full-bg.blurred {
+      filter: blur(14px) brightness(0.32);
+      transform: scale(1.08);
+    }
+    .grad-bottom {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(4,10,24,0.12) 0%, rgba(4,10,24,0) 45%, rgba(4,10,24,0.96) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+    .z-front { position: relative; z-index: 10; }
+
+    /* Золотая кнопка */
+    .btn-gold {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f7dc88 0%, #c89116 100%);
+      color: #050c1a;
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(243, 208, 107, 0.35);
+      transition: transform 0.15s;
+    }
+    .btn-gold:active { transform: scale(0.97); }
+
+    /* Неоновая кнопка */
+    .btn-cyber {
+      width: 100%;
+      padding: 11px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: all 0.2s;
+    }
+    .btn-cyber:active { transform: scale(0.98); }
+
+    .tag-pill {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 20px;
+      letter-spacing: 1.4px;
+      margin-bottom: 6px;
+    }
+
+    /* Экран 2: Статья TGS x Камила */
+    .tgs-screen {
+      justify-content: space-between;
+      padding-top: 56px;
+    }
+    .status-dot {
+      font-size: 10px;
+      color: #10b981;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+    .forecast-box {
+      display: none;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(56, 189, 248, 0.18));
+      border: 1px solid #10b981;
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #d1fae5;
+      margin-bottom: 10px;
+      animation: fadeSlide 0.35s ease;
+    }
+
+    /* Экран 3: Видео */
+    .video-screen {
+      justify-content: space-between;
+      padding-top: 56px;
+      background: radial-gradient(circle at top, #0c2147 0%, #040a18 80%);
+    }
+    .video-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 2px solid #f3d06b;
+      box-shadow: 0 0 35px rgba(243, 208, 107, 0.25), 0 0 50px rgba(56, 189, 248, 0.2);
+      margin: 8px 0;
+    }
+    .video-box video { width: 100%; height: 100%; object-fit: cover; }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .metric {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 208, 107, 0.32);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .metric b { display: block; font-size: 15px; color: #f3d06b; }
+    .metric span { font-size: 9px; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    /* Экран 4: Интерактивные карточки на фоне Forbes Life */
+    .perk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .perk {
+      background: rgba(5, 14, 34, 0.9);
+      border: 1px solid rgba(243, 208, 107, 0.5);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .perk-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f3d06b;
+      text-transform: uppercase;
+    }
+    .perk-desc {
+      display: none;
+      margin-top: 6px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #e2e8f0;
+    }
+    .perk.open { border-color: #38bdf8; background: rgba(8, 25, 58, 0.96); }
+    .perk.open .perk-desc { display: block; }
+
+    /* Карточка статьи */
+    .article-card {
+      background: rgba(8, 14, 28, 0.88);
+      border: 1px solid rgba(243, 208, 107, 0.45);
+      backdrop-filter: blur(12px);
+      border-radius: 18px;
+      padding: 15px;
+      max-height: 52vh;
+      overflow-y: auto;
+      margin-bottom: 12px;
+    }
+    .article-card h2 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 20px;
+      line-height: 1.22;
+      color: #f3d06b;
+      margin-bottom: 10px;
+    }
+    .article-card p {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      margin-bottom: 10px;
+    }
+    .dropcap::first-letter {
+      float: left;
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 40px;
+      line-height: 0.85;
+      padding-right: 8px;
+      color: #f3d06b;
+      font-weight: 900;
+    }
+    .quote {
+      border-left: 3px solid #f3d06b;
+      padding-left: 12px;
+      font-style: italic;
+      color: #fde68a;
+      font-size: 12.5px;
+      margin: 10px 0;
+    }
+
+    /* Экран 6: Финал с шампанским */
+    .final-screen {
+      justify-content: space-between;
+      padding-top: 48px;
+      background: radial-gradient(circle at top, #1b3b2b 0%, #050d1a 75%);
+    }
+    .champagne-banner {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid #f3d06b;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.6), 0 0 25px rgba(243, 208, 107, 0.3);
+      margin-bottom: 12px;
+    }
+    .champagne-banner img { width: 100%; height: 100%; object-fit: cover; }
+    .final-wish {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 208, 107, 0.42);
+      border-radius: 16px;
+      padding: 15px;
+      margin-bottom: 12px;
+      overflow-y: auto;
+    }
+    .final-wish h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-size: 23px;
+      color: #f3d06b;
+      margin-bottom: 8px;
+    }
+    .final-wish p {
+      font-size: 12.5px;
+      line-height: 1.52;
+      color: #f1f5f9;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="progress-bar">
+      <div class="step active" id="st-0"></div>
+      <div class="step" id="st-1"></div>
+      <div class="step" id="st-2"></div>
+      <div class="step" id="st-3"></div>
+      <div class="step" id="st-4"></div>
+      <div class="step" id="st-5"></div>
+    </div>
+
+    <button class="nav-back" id="backBtn" style="display:none;" onclick="prevSlide()">← Назад</button>
+
+    <!-- 1. ГЛАВНАЯ ОБЛОЖКА FORBES TGS -->
+    <div class="slide active" id="slide-0">
+      <img src="cover.png" class="full-bg" alt="FORBES Cover">
+      <div class="grad-bottom"></div>
+      <div class="z-front">
+        <button class="btn-gold" onclick="nextSlide()">Открыть спецвыпуск →</button>
+      </div>
+    </div>
+
+    <!-- 2. СТАТЬЯ ПРО TGS × КАМИЛА -->
+    <div class="slide tgs-screen" id="slide-1">
+      <img src="cover.png" class="full-bg blurred" alt="TGS Background">
+      <div class="z-front" style="overflow-y: auto; padding-bottom: 8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span class="tag-pill" style="margin:0;">TECH & ENERGY • TGS</span>
+          <span class="status-dot">● SYSTEM ONLINE</span>
+        </div>
+
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:22px; line-height:1.22; color:#f3d06b; margin-bottom:12px;">
+          TGS × Камила: как харизма заряжает алгоритмы будущего
+        </h2>
+
+        <div class="article-card" style="max-height:none; margin-bottom:10px; background:rgba(6,18,42,0.85);">
+          <p class="dropcap">В эпоху, когда умные роботы и цифровые платформы TGS становятся символом новой скорости, главный источник энергии в любой системе — человек, который задаёт ей ритм и масштаб.</p>
+          <div class="quote">«Умные алгоритмы TGS + энергия Камилы = бесконечный аптайм удачи и красивых побед в 2027 году».</div>
+          <p style="margin-bottom:0;">Там, где другие видят сложные графики, она видит возможности — объединяя вокруг себя сильных людей и превращая каждый день в историю успеха.</p>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><b>99.9%</b><span>КПД идей</span></div>
+          <div class="metric"><b>TGS AI</b><span>Драйв 2027</span></div>
+          <div class="metric"><b>TOP-1</b><span>Лидер</span></div>
+        </div>
+
+        <button class="btn-cyber" id="forecastBtn" onclick="showForecast()">⚡ Запустить нейро-прогноз на 2027</button>
+        <div class="forecast-box" id="forecastBox">
+          <b>Инсайд системы KAMILA_OS:</b> В 2027 году твой уровень ярких событий, смелых идей и триумфов пробьёт все исторические максимумы. Код удачи активирован! 🚀
+        </div>
+      </div>
+
+      <button class="btn-gold z-front" onclick="nextSlide()">Далее: Живой кадр →</button>
+    </div>
+
+    <!-- 3. ЖИВОЕ MP4 ВИДЕО -->
+    <div class="slide video-screen" id="slide-2">
+      <div style="text-align:center;">
+        <span class="tag-pill">LIVE PORTRAIT • 2026 → 2027</span>
+        <h2 style="font-family:'Playfair Display',Georgia,serif; font-size:25px; color:#f3d06b;">Вне рамок и шаблонов</h2>
+      </div>
+      <div class="video-box">
+        <video src="video.mp4" autoplay loop muted playsinline></video>
+      </div>
+      <div>
+        <div class="metrics-row">
+          <div class="metric"><b>100%</b><span>Харизма</span></div>
+          <div class="metric"><b>2027</b><span>Новый этап</span></div>
+          <div class="metric"><b>∞</b><span>Масштаб</span></div>
+        </div>
+        <button class="btn-gold" onclick="nextSlide()">Далее: Энергия хайпа →</button>
+      </div>
+    </div>
+
+    <!-- 4. FORBES LIFE + ИНТЕРАКТИВНЫЕ КАРТОЧКИ -->
+    <div class="slide" id="slide-3">
+      <img src="life.png" class="full-bg" alt="Forbes Life">
+      <div class="grad-bottom"></div>
+      <div class="z-front">
+        <div class="perk-list">
+          <div class="perk open" onclick="this.classList.toggle('open')">
+            <div class="perk-title"><span>💎 Безупречный вкус</span><span>+</span></div>
+            <div class="perk-desc">Умение превращать каждый день в красивый кадр, а любую идею — в проект высшего класса.</div>
+          </div>
+          <div class="perk" onclick="this.classList.toggle('open')">
+            <div class="perk-title"><span>🦁 Внутренний стержень</span><span>+</span></div>
+            <div class="perk-desc">Спокойная уверенность Камилы, которая притягивает сильных людей и открывает любые двери.</div>
+          </div>
+          <div class="perk" onclick="this.classList.toggle('open')">
+            <div class="perk-title"><span>🧲 Магнетизм</span><span>+</span></div>
+            <div class="perk-desc">Редкое сочетание амбиций, драйва и невероятного женского обаяния.</div>
+          </div>
+        </div>
+        <button class="btn-gold" onclick="nextSlide()">Читать главную статью →</button>
+      </div>
+    </div>
+
+    <!-- 5. FORBES WOMAN + СТАТЬЯ -->
+    <div class="slide" id="slide-4">
+      <img src="woman.png" class="full-bg" alt="Forbes Woman">
+      <div class="grad-bottom"></div>
+      <div class="z-front">
+        <div class="article-card">
+          <h2>Камила: искусство ловить ветер и создавать свою высоту</h2>
+          <p class="dropcap">В мире, где все куда-то бегут, главный секрет её успеха — умение чувствовать момент и жить на полную мощность. Её не пугают амбициозные задачи, потому что за любой идеей стоит главное топливо: искренний азарт и энергия, которая зажигает всех вокруг.</p>
+          <div class="quote">«Настоящий масштаб начинается там, где ты расправляешь крылья, доверяешь себе и точно знаешь, куда летишь».</div>
+          <p style="margin-bottom:0;">Она одинаково органично смотрится и в мире технологий, и наедине с золотым закатом — превращая каждый новый год своей жизни в историю красивых побед.</p>
+        </div>
+        <button class="btn-gold" onclick="openFinal()">Активировать 2027 🥂</button>
+      </div>
+    </div>
+
+    <!-- 6. ФИНАЛ С ШАМПАНСКИМ -->
+    <div class="slide final-screen" id="slide-5">
+      <div>
+        <div style="text-align:center; margin-bottom:10px;">
+          <span class="tag-pill" style="border-color:#f3d06b; color:#f3d06b;">CHEERS TO YOU • 2026 → 2027</span>
+        </div>
+        <div class="champagne-banner">
+          <img src="final.png" alt="С Днём Рождения, Камила!">
+        </div>
+        <div class="final-wish">
+          <h1>С Днём Рождения, Камила! ✨</h1>
+          <p>
+            Пусть этот кадр станет главным настроением твоего нового года: яркий блеск, лёгкость и ощущение, что весь мир у твоих ног!<br><br>
+            Пусть переход из 2026 в <b>2027 год</b> станет твоим личным «золотым стандартом»: пусть самые смелые проекты приносят драйв и триумф, рядом всегда будут искренние люди, а поводов поднимать бокал за твои победы будет как можно больше! 🥂
+          </p>
+        </div>
+      </div>
+      <button class="btn-gold" onclick="fireConfetti()">Запустить золотой салют 🎉</button>
+    </div>
+  </div>
+
+  <script>
+    let current = 0;
+    const total = 6;
+
+    function updateUI() {
+      for (let i = 0; i < total; i++) {
+        document.getElementById('slide-' + i).classList.toggle('active', i === current);
+        document.getElementById('st-' + i).classList.toggle('active', i <= current);
+      }
+      document.getElementById('backBtn').style.display = current > 0 ? 'block' : 'none';
+    }
+
+    function nextSlide() {
+      if (current < total - 1) { current++; updateUI(); }
+    }
+
+    function prevSlide() {
+      if (current > 0) { current--; updateUI(); }
+    }
+
+    function showForecast() {
+      document.getElementById('forecastBox').style.display = 'block';
+      document.getElementById('forecastBtn').style.display = 'none';
+      fireConfetti();
+    }
+
+    function openFinal() {
+      current = 5;
+      updateUI();
+      fireConfetti();
+    }
+
+    // Встроенный автономный салют из конфетти (не зависит от внешних скриптов)
+    const canvas = document.getElementById('confetti-canvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+    let animId = null;
+
+    function resizeCanvas() {
+      canvas.width = canvas.parentElement.clientWidth;
+      canvas.height = canvas.parentElement.clientHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function fireConfetti() {
+      resizeCanvas();
+      const colors = ['#f3d06b', '#38bdf8', '#ffffff', '#10b981', '#fde047'];
+      for (let i = 0; i < 120; i++) {
+        particles.push({
+          x: canvas.width / 2,
+          y: canvas.height * 0.6,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 1.2) * 14,
+          size: Math.random() * 7 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 1
+        });
+      }
+      if (!animId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.35;
+        p.vx *= 0.98;
+        p.rot += p.vRot;
+        p.life -= 0.012;
+
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      }
+      if (particles.length > 0) {
+        animId = requestAnimationFrame(animateConfetti);
+      } else {
+        animId = null;
+      }
+    }
+
+    // Свайпы влево/вправо на телефоне
+    let touchStartX = 0;
+    document.addEventListener('touchstart', e => { touchStartX = e.changedTouches[0].screenX; });
+    document.addEventListener('touchend', e => {
+      const diff = touchStartX - e.changedTouches[0].screenX;
+      if (Math.abs(diff) > 50) {
+        if (diff > 0) {
+          if (current === 4) openFinal();
+          else nextSlide();
+        } else {
+          prevSlide();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
